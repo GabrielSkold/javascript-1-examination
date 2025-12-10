@@ -1,11 +1,12 @@
-let modeBtn = document.querySelector("#themeToggle");
+const themeBtn = document.querySelector("#themeToggle");
 
-modeBtn.addEventListener("click", () => {
+themeBtn.addEventListener("click", () => {
     document.body.classList.toggle("darkmode");
-    modeBtn.textContent = document.body.classList.contains("darkmode")
+    themeBtn.textContent = document.body.classList.contains("darkmode")
     ? "Light Mode"
     : "Dark Mode"
 })
+const totalScore = 0;
 
 const questions = [
   // Sant/Falskt
@@ -129,3 +130,41 @@ const questions = [
   }
 ];
 
+const quizContainer = document.querySelector("#quiz-container");
+const resultSection = document.querySelector("#result");
+const resultBtn = document.querySelector("#result-btn");
+
+questions.forEach(question => {
+  const quizCard = document.createElement("div");
+  quizCard.classList.add("question");
+
+  const questionP = document.createElement("p");
+  questionP.innerText = question.question;
+
+  quizCard.append(questionP);
+  quizContainer.append(quizCard);
+
+  const answerDiv = document.createElement("div")
+
+  const optionsContainer = document.createElement("div");
+  quizCard.append(optionsContainer)
+
+  if(question.type === "truefalse") {
+    const radioTrue = document.createElement("input");
+    radioTrue.type = "radio"
+    radioTrue.name = "q" + question.id;
+    radioTrue.value = "true";
+
+    const radioFalse = document.createElement("input");
+    radioFalse.type = "radio";
+    radioFalse.name = "q" + question.id;
+    radioFalse.value = "false";
+
+    optionsContainer.append(radioTrue, " Sant");
+    optionsContainer.append(radioFalse, " Falskt");
+  }
+});
+
+if(question.type === "singel") {
+
+}
