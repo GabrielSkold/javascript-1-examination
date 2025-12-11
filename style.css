@@ -2,3 +2,35 @@
     background: #111;
     color: white;
 }
+
+#result {
+  padding: 20px;
+  margin-top: 20px;
+  font-size: 1.2rem;
+  border-radius: 8px;
+}
+
+.fail {
+  background-color: #ffdddd;
+  color: #a30000;
+}
+
+.ok {
+  background-color: #fff4cc;
+  color: #b36b00;
+}
+
+.good {
+  background-color: #ddffdd;
+  color: #008000;
+}
+
+.question.correct {
+  border: 2px solid green;
+  background-color: #e6ffe6;
+}
+
+.question.incorrect {
+  border: 2px solid red;
+  background-color: #ffe6e6;
+}

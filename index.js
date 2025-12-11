@@ -6,7 +6,6 @@ themeBtn.addEventListener("click", () => {
     ? "Light Mode"
     : "Dark Mode"
 })
-const totalScore = 0;
 
 const questions = [
   // Sant/Falskt
@@ -131,25 +130,25 @@ const questions = [
 ];
 
 const quizContainer = document.querySelector("#quiz-container");
-const resultSection = document.querySelector("#result");
-const resultBtn = document.querySelector("#result-btn");
 
 questions.forEach(question => {
-  const quizCard = document.createElement("div");
-  quizCard.classList.add("question");
+    const quizCard = document.createElement("div");
+    quizCard.classList.add("question");
 
-  const questionP = document.createElement("p");
-  questionP.innerText = question.question;
+    quizCard.dataset.questionId = question.id;
 
-  quizCard.append(questionP);
-  quizContainer.append(quizCard);
+    const questionP = document.createElement("p");
+    questionP.innerText = question.question;
 
-  const answerDiv = document.createElement("div")
+    quizCard.append(questionP);
+    quizContainer.append(quizCard);
 
-  const optionsContainer = document.createElement("div");
-  quizCard.append(optionsContainer)
+    const answerDiv = document.createElement("div")
 
-  if(question.type === "truefalse") {
+    const optionsContainer = document.createElement("div");
+    quizCard.append(optionsContainer);
+
+if(question.type === "truefalse") {
     const radioTrue = document.createElement("input");
     radioTrue.type = "radio"
     radioTrue.name = "q" + question.id;
@@ -163,8 +162,126 @@ questions.forEach(question => {
     optionsContainer.append(radioTrue, " Sant");
     optionsContainer.append(radioFalse, " Falskt");
   }
+
+
+if(question.type === "single") {
+    question.options.forEach((optionText, index) => {
+      const singleRadio = document.createElement("input");
+      singleRadio.type = "radio";
+      singleRadio.name = "q" + question.id;
+      singleRadio.value = index;
+
+      optionsContainer.append(singleRadio);
+      optionsContainer.append(optionText);
+    })
+  }
+
+if(question.type === "multi") {
+    question.options.forEach((optionText, index) => {
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.name = "q" + question.id;
+      checkbox.value = index;
+
+      optionsContainer.append(optionText);
+      optionsContainer.append(checkbox);
+    });
+  };
 });
 
-if(question.type === "singel") {
+const resultBtn = document.querySelector("#result-btn");
+const resultSection = document.querySelector("#result");
 
-}
+resultBtn.addEventListener("click", () => {
+  let totalScore = 0;
+
+  questions.forEach(question => {
+    let isCorrect = false;
+    const card = document.querySelector(`[data-question-id="${question.id}"]`);
+
+    const selected = document.querySelector('input[name="q' + question.id + '"]:checked');
+
+    if (question.type === "truefalse") {
+      if (selected) {
+        const userAnswer = (selected.value === "true");
+        if (userAnswer === question.correctAnswer) {
+          totalScore++;
+          isCorrect = true;
+        }
+      }
+    }
+
+    if (question.type === "single") {
+      if (selected) {
+        const userIndex = Number(selected.value);
+        if (userIndex === question.correctAnswer) {
+          totalScore++;
+          isCorrect = true;
+        }
+      }
+    }
+
+    if (question.type === "multi") {
+      const selectedBoxes = document.querySelectorAll('input[name="q' + question.id + '"]:checked');
+      const userIndexes = Array.from(selectedBoxes).map(box => Number(box.value));
+
+      userIndexes.forEach(index => {
+        if (question.correctAnswers.includes(index)) {
+          totalScore++;
+        }
+      });
+
+      const correct = question.correctAnswers.slice().sort();
+      const user = userIndexes.slice().sort();
+
+      const allMatch =
+        correct.length === user.length &&
+        correct.every((value, idx) => value === user[idx]);
+
+      if (allMatch) {
+        isCorrect = true;
+      }
+    }
+
+    if (isCorrect) {
+      card.classList.remove("incorrect");
+      card.classList.add("correct");
+    } else {
+      card.classList.remove("correct");
+      card.classList.add("incorrect");
+    }
+  });
+
+  console.log("Total poäng:", totalScore);
+
+  const maxScore = questions.reduce((sum, q) => {
+    if (q.type === "multi") {
+      return sum + q.correctAnswers.length;
+    }
+    return sum + 1;
+    }, 0);
+
+  const percentage = Math.round((totalScore / maxScore) * 100);
+  let message = "";
+  let colorClass = "";
+
+  if (percentage < 50) {
+    message = "Underkänt";
+    colorClass = "fail";
+  } else if (percentage <= 75) {
+    message = "Bra";
+    colorClass = "ok";
+  } else {
+    message = "Riktigt bra jobbat!";
+    colorClass = "good";
+  }
+
+  resultSection.innerHTML = `
+    <h2>${message}</h2>
+    <p>Du fick ${totalScore} poäng av ${maxScore} möjliga (${percentage}%).</p>
+  `;
+  resultSection.className = "";
+  resultSection.classList.add(colorClass);
+});
+
+
